@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Lab Guard | فريق مدير المختبرات</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-teal: #0d9488; /* اللون التيفاني الطبي */
+            --bg-medical: #f8fafc; /* رمادي فاتح للعروض الخارجية */
+            --text-dark: #1e293b;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-medical);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* تنسيق الهيدر حسب طلبك */
+        header {
+            width: 100%;
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .main-card {
+            max-width: 700px;
+            width: 90%;
+            margin: 2rem auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
+            text-align: center;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input {
+            width: 70%;
+            padding: 0.8rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        button {
+            background-color: var(--primary-teal);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        #webcam-container {
+            margin: 1.5rem auto;
+            border: 5px solid var(--primary-teal);
+            border-radius: 20px;
+            overflow: hidden;
+            width: 350px;
+            height: 350px;
+            background: #000;
+            position: relative;
+        }
+
+        /* أنيميشن خط المسح */
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-teal);
+            box-shadow: 0 0 15px var(--primary-teal);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan { 0% {top:0} 50% {top:100%} 100% {top:0} }
+
+        #result-display {
+            padding: 1.2rem;
+            border-radius: 15px;
+            font-weight: 800;
+            margin-top: 1.5rem;
+            display: none;
+            font-size: 1.2rem;
+        }
+
+        /* فوتر مؤشرات الأداء */
+        footer {
+            margin-top: auto;
+            background: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #e2e8f0;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1 style="color: var(--primary-teal); margin:0;">Smart Lab Guard 🛡️</h1>
+        <small>نظام التحقق الذكي من العينات</small>
+    </div>
+    <div style="color: var(--success);">● نظام الذكاء الاصطناعي فعّال</div>
+</header>
+
+<div class="main-card">
+    <div class="input-group">
+        <label>رقم ملف المريض</label>
+        <input type="text" id="patient-id" placeholder="أدخل رقم الملف (101 أو 102)">
+        <button onclick="lookupPatient()">استدعاء الطلب</button>
+    </div>
+
+    <div id="patient-details" style="margin: 1.5rem 0; font-size: 1.1rem;"></div>
+
+    <div id="webcam-container">
+        <div class="scan-line"></div>
+    </div>
+
+    <div id="result-display"></div>
+</div>
+
+<footer>
+    <span>مؤشرات الاداء: 99.2%</span>
+    <span>إجمالي الفحوصات: 142</span>
+    <span>فريق مدير المختبرات</span>
+</footer>
+
+<script>
+    // بيانات المرضى المحدثة (101 و 102 فقط)
+    const patientDatabase = {
+        "101": { name: "أحمد السالم", tube: "Blue (PT/PTT)" },
+        "102": { name: "سارة محمد", tube: "Red (Chemistry)" }
+    };
+
+    // التنبيه الصوتي عند الخطأ
+    function playAlert() {
+        const context = new AudioContext();
+        const oscillator = context.createOscillator();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(440, context.currentTime);
+        oscillator.connect(context.destination);
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.2);
+    }
+
+    function lookupPatient() {
+        const id = document.getElementById("patient-id").value;
+        const details = document.getElementById("patient-details");
+        if (patientDatabase[id]) {
+            details.innerHTML = `المريض: <b>${patientDatabase[id].name}</b> | المطلوب: <b style="color:var(--primary-teal)">${patientDatabase[id].tube}</b>`;
+            initCamera(); // تشغيل الكاميرا
+        } else {
+            alert("رقم الملف غير موجود");
+        }
+    }
+
+    // منطق العرض التجريبي بلوحة المفاتيح
+    window.addEventListener('keydown', (e) => {
+        const res = document.getElementById("result-display");
+        res.style.display = "block";
+        
+        if (e.key === "1") { // نجاح
+            res.style.backgroundColor = "#dcfce7"; res.style.color = "#166534";
+            res.innerHTML = "✅ العينة مطابقة ومكتملة. جاري الإرسال للمختبر.";
+        } 
+        else if (e.key === "2") { // خطأ نوع التيوب
+            playAlert();
+            res.style.backgroundColor = "#fee2e2"; res.style.color = "#991b1b";
+            res.innerHTML = "⛔ خطأ: لون الأنبوب غير مطابق للطلب!";
+        } 
+        else if (e.key === "3") { // خطأ كمية الدم
+            playAlert();
+            res.style.backgroundColor = "#fee2e2"; res.style.color = "#991b1b";
+            res.innerHTML = "⛔ خطأ: نقص في كمية الدم (عينة QNS)";
+        }
+    });
+
+    // ملاحظة: وظيفة initCamera تحتاج لربط موديل Teachable Machine الخاص بك
+    async function initCamera() {
+        // يمكنك إضافة كود Teachable Machine هنا لاحقاً للربط الفعلي
+        console.log("Camera Initiated");
+    }
+</script>
+
+</body>
+</html>

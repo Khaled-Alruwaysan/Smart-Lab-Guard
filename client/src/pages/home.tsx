@@ -16,7 +16,6 @@ import {
   Activity,
   FlaskConical,
   AlertTriangle,
-  ChevronLeft,
   Microscope,
   Zap,
 } from "lucide-react";
@@ -183,6 +182,18 @@ export default function Home() {
     }
   };
 
+  const playAlert = () => {
+    try {
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      osc.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    } catch (_) {}
+  };
+
   const resetScan = () => {
     setScanResult(null);
     setScanMessage("");
@@ -195,15 +206,20 @@ export default function Home() {
       if (e.key === "1") {
         setConfidence(97);
         setScanResult("success");
-        setScanMessage("العينة مطابقة تماماً للطلب المحدد.");
+        setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
         setScanCount((c) => c + 1);
       } else if (e.key === "2") {
-        setConfidence(23);
+        playAlert();
+        setConfidence(18);
         setScanResult("error");
-        setScanMessage("نوع الأنبوب خاطئ أو الكمية غير كافية (QNS).");
+        setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب!");
         setScanCount((c) => c + 1);
       } else if (e.key === "3") {
-        resetScan();
+        playAlert();
+        setConfidence(31);
+        setScanResult("error");
+        setScanMessage("خطأ: نقص في كمية الدم (عينة QNS)");
+        setScanCount((c) => c + 1);
       }
     };
     window.addEventListener("keydown", handler);
@@ -358,9 +374,9 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   {[
-                    { key: "1", desc: "محاكاة نتيجة ناجحة" },
-                    { key: "2", desc: "محاكاة نتيجة خطأ" },
-                    { key: "3", desc: "إعادة تعيين النتيجة" },
+                    { key: "1", desc: "العينة مطابقة (نجاح)" },
+                    { key: "2", desc: "لون الأنبوب خاطئ + تنبيه" },
+                    { key: "3", desc: "نقص في الكمية QNS + تنبيه" },
                   ].map((s) => (
                     <div key={s.key} className="flex items-center gap-2">
                       <kbd className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-xs font-mono border border-border">{s.key}</kbd>
@@ -542,14 +558,23 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="border-t border-border mt-auto">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">
-            مدعوم بالذكاء الاصطناعي | منع أخطاء ما قبل التحليل (Pre-analytical Errors)
-          </p>
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <ChevronLeft className="w-3 h-3" />
-            <span>مدير المختبرات</span>
+      <footer className="border-t border-border mt-auto bg-card">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-around gap-4 flex-wrap">
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Activity className="w-4 h-4 text-primary" />
+            <span>مؤشرات الأداء:</span>
+            <span className="text-primary">99.2%</span>
+          </div>
+          <div className="w-px h-4 bg-border hidden sm:block" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <Microscope className="w-4 h-4 text-primary" />
+            <span>إجمالي الفحوصات:</span>
+            <span className="text-primary">{142 + scanCount}</span>
+          </div>
+          <div className="w-px h-4 bg-border hidden sm:block" />
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Shield className="w-4 h-4" />
+            <span>فريق مدير المختبرات</span>
           </div>
         </div>
       </footer>

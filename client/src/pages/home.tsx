@@ -256,10 +256,6 @@ export default function Home() {
               <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
               نظام الذكاء الاصطناعي فعّال
             </Badge>
-            <Badge variant="secondary" className="text-xs gap-1">
-              <Activity className="w-3 h-3" />
-              {totalSamples.toLocaleString("ar-EG")} فحص
-            </Badge>
           </div>
         </div>
       </header>
@@ -588,12 +584,6 @@ export default function Home() {
             <Activity className="w-4 h-4 text-primary" />
             <span>مؤشرات الأداء:</span>
             <span className="text-primary">{((totalSamples - errorsCount) / totalSamples * 100).toFixed(1)}%</span>
-          </div>
-          <div className="w-px h-4 bg-border hidden sm:block" />
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Microscope className="w-4 h-4 text-primary" />
-            <span>إجمالي الفحوصات:</span>
-            <span className="text-primary">{totalSamples.toLocaleString("ar-EG")}</span>
           </div>
           <div className="w-px h-4 bg-border hidden sm:block" />
           <div className="flex items-center gap-2 text-sm text-muted-foreground">

@@ -8,6 +8,7 @@ import {
   Shield,
   Scan,
   User,
+  TestTube,
   CheckCircle2,
   XCircle,
   RefreshCw,
@@ -537,7 +538,7 @@ export default function Home() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               {[
                 {
                   icon: Activity,
@@ -552,6 +553,13 @@ export default function Home() {
                   value: errorsCount.toLocaleString("ar-EG"),
                   sub: "تراكمي",
                   color: "text-destructive",
+                },
+                {
+                  icon: TestTube,
+                  label: "مؤشرات الأداء",
+                  value: `${((totalSamples - errorsCount) / totalSamples * 100).toFixed(1)}%`,
+                  sub: "نسبة النجاح",
+                  color: "text-primary",
                 },
               ].map((stat) => (
                 <Card key={stat.label} data-testid={`card-stat-${stat.label}`}>

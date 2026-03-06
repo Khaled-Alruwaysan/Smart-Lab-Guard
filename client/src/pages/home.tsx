@@ -313,6 +313,7 @@ export default function Home() {
                       <span className="text-xs text-muted-foreground">نوع التحليل</span>
                       <span className="text-sm text-foreground">{activePatient.test}</span>
                     </div>
+                    <Separator />
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-muted-foreground">الأنبوب المطلوب</span>
                       <div className="flex items-center gap-1.5">
@@ -323,6 +324,7 @@ export default function Home() {
                         <span className="text-sm font-medium text-foreground" dir="ltr">{activePatient.tube}</span>
                       </div>
                     </div>
+                    <Separator />
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-muted-foreground">الأولوية</span>
                       <Badge

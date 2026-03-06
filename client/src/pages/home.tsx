@@ -83,7 +83,8 @@ export default function Home() {
   const [modelLoading, setModelLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
-  const [scanCount, setScanCount] = useState(0);
+  const [totalSamples, setTotalSamples] = useState(1847);
+  const [errorsCount, setErrorsCount] = useState(12);
 
   const webcamRef = useRef<InstanceType<typeof window.tmimage.Webcam> | null>(null);
   const modelRef = useRef<Awaited<ReturnType<typeof window.tmimage.load>> | null>(null);
@@ -167,11 +168,13 @@ export default function Home() {
       prediction.forEach((p) => { if (p.probability > top.probability) top = p; });
       const prob = Math.round(top.probability * 100);
       setConfidence(prob);
-      setScanCount((c) => c + 1);
-      if (top.className.toLowerCase().includes("correct") || top.probability > 0.8) {
+      const isError = !(top.className.toLowerCase().includes("correct") || top.probability > 0.8);
+      updateStats(isError);
+      if (!isError) {
         setScanResult("success");
-        setScanMessage("العينة مطابقة ومكتملة. يمكن الإرسال إلى المختبر.");
+        setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
       } else {
+        playAlert();
         setScanResult("error");
         setScanMessage("العينة غير مطابقة أو الكمية غير كافية (QNS).");
       }
@@ -180,6 +183,11 @@ export default function Home() {
     } finally {
       setScanning(false);
     }
+  };
+
+  const updateStats = (isError: boolean) => {
+    setTotalSamples((t) => t + 1);
+    if (isError) setErrorsCount((e) => e + 1);
   };
 
   const playAlert = () => {
@@ -204,22 +212,22 @@ export default function Home() {
     const handler = (e: KeyboardEvent) => {
       if (!activePatient) return;
       if (e.key === "1") {
+        updateStats(false);
         setConfidence(97);
         setScanResult("success");
         setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
-        setScanCount((c) => c + 1);
       } else if (e.key === "2") {
+        updateStats(true);
         playAlert();
         setConfidence(18);
         setScanResult("error");
         setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب!");
-        setScanCount((c) => c + 1);
       } else if (e.key === "3") {
+        updateStats(true);
         playAlert();
         setConfidence(31);
         setScanResult("error");
         setScanMessage("خطأ: نقص في كمية الدم (عينة QNS)");
-        setScanCount((c) => c + 1);
       }
     };
     window.addEventListener("keydown", handler);
@@ -248,12 +256,10 @@ export default function Home() {
               <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
               نظام الذكاء الاصطناعي فعّال
             </Badge>
-            {scanCount > 0 && (
-              <Badge variant="secondary" className="text-xs gap-1">
-                <Activity className="w-3 h-3" />
-                {scanCount} فحص
-              </Badge>
-            )}
+            <Badge variant="secondary" className="text-xs gap-1">
+              <Activity className="w-3 h-3" />
+              {totalSamples.toLocaleString("ar-EG")} فحص
+            </Badge>
           </div>
         </div>
       </header>
@@ -538,9 +544,27 @@ export default function Home() {
 
             <div className="grid grid-cols-3 gap-4">
               {[
-                { icon: TestTube, label: "معدل القبول", value: "94.2%", sub: "آخر 30 يوم" },
-                { icon: AlertTriangle, label: "أخطاء مكتشفة", value: "12", sub: "هذا الأسبوع" },
-                { icon: Activity, label: "عينات فُحصت", value: "1,847", sub: "إجمالي" },
+                {
+                  icon: Activity,
+                  label: "عينات فُحصت",
+                  value: totalSamples.toLocaleString("ar-EG"),
+                  sub: "إجمالي",
+                  color: "",
+                },
+                {
+                  icon: AlertTriangle,
+                  label: "أخطاء مكتشفة",
+                  value: errorsCount.toLocaleString("ar-EG"),
+                  sub: "تراكمي",
+                  color: "text-destructive",
+                },
+                {
+                  icon: TestTube,
+                  label: "مؤشرات الأداء",
+                  value: `${((totalSamples - errorsCount) / totalSamples * 100).toFixed(1)}%`,
+                  sub: "نسبة النجاح",
+                  color: "text-primary",
+                },
               ].map((stat) => (
                 <Card key={stat.label} data-testid={`card-stat-${stat.label}`}>
                   <CardContent className="pt-4 pb-4 flex flex-col gap-1.5">
@@ -548,7 +572,7 @@ export default function Home() {
                       <stat.icon className="w-3.5 h-3.5" />
                       <span className="text-xs">{stat.label}</span>
                     </div>
-                    <p className="text-xl font-bold text-foreground" dir="ltr">{stat.value}</p>
+                    <p className={`text-xl font-bold ${stat.color || "text-foreground"}`} dir="ltr">{stat.value}</p>
                     <p className="text-xs text-muted-foreground">{stat.sub}</p>
                   </CardContent>
                 </Card>
@@ -563,13 +587,13 @@ export default function Home() {
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Activity className="w-4 h-4 text-primary" />
             <span>مؤشرات الأداء:</span>
-            <span className="text-primary">99.2%</span>
+            <span className="text-primary">{((totalSamples - errorsCount) / totalSamples * 100).toFixed(1)}%</span>
           </div>
           <div className="w-px h-4 bg-border hidden sm:block" />
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Microscope className="w-4 h-4 text-primary" />
             <span>إجمالي الفحوصات:</span>
-            <span className="text-primary">{142 + scanCount}</span>
+            <span className="text-primary">{totalSamples.toLocaleString("ar-EG")}</span>
           </div>
           <div className="w-px h-4 bg-border hidden sm:block" />
           <div className="flex items-center gap-2 text-sm text-muted-foreground">

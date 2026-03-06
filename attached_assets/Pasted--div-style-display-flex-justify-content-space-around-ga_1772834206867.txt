@@ -1,0 +1,51 @@
+<div style="display: flex; justify-content: space-around; gap: 1rem; margin-top: 2rem;">
+    <div class="stat-card">
+        <small>عينات فُحصت</small>
+        <div id="total-samples" style="font-size: 1.5rem; font-weight: bold;">1,847</div>
+    </div>
+    <div class="stat-card">
+        <small>أخطاء مكتشفة</small>
+        <div id="errors-caught" style="font-size: 1.5rem; font-weight: bold; color: var(--error);">12</div>
+    </div>
+    <div class="stat-card">
+        <small>مؤشرات الاداء</small>
+        <div id="performance-rate" style="font-size: 1.5rem; font-weight: bold; color: var(--primary-teal);">94.2%</div>
+    </div>
+</div>
+
+<script>
+    // متغيرات الحالة لإحصائيات تفاعلية
+    let total = 1847;
+    let errors = 12;
+
+    function updateStats(isError) {
+        total++;
+        if (isError) errors++;
+        
+        // تحديث الأرقام في الشاشة
+        document.getElementById("total-samples").innerText = total.toLocaleString();
+        document.getElementById("errors-caught").innerText = errors.toLocaleString();
+        
+        // حساب مؤشرات الاداء (نسبة النجاح)
+        let rate = ((total - errors) / total * 100).toFixed(1);
+        document.getElementById("performance-rate").innerText = rate + "%";
+    }
+
+    // ربط التفاعلية بأزرار الكيبورد
+    window.addEventListener('keydown', (e) => {
+        const res = document.getElementById("result-display");
+        res.style.display = "block";
+        
+        if (e.key === "1") { // حالة النجاح
+            updateStats(false);
+            res.style.backgroundColor = "#dcfce7"; res.style.color = "#166534";
+            res.innerHTML = "✅ العينة مطابقة ومكتملة";
+        } 
+        else if (e.key === "2" || e.key === "3") { // حالات الخطأ
+            updateStats(true);
+            playAlert(); // تشغيل الصوت اللي برمجناه
+            res.style.backgroundColor = "#fee2e2"; res.style.color = "#991b1b";
+            res.innerHTML = e.key === "2" ? "⛔ خطأ: لون الأنبوب غير مطابق" : "⛔ خطأ: نقص في كمية الدم (QNS)";
+        }
+    });
+</script>

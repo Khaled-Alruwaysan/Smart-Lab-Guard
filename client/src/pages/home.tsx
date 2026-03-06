@@ -580,12 +580,6 @@ export default function Home() {
 
       <footer className="border-t border-border mt-auto bg-card">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-around gap-4 flex-wrap">
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Activity className="w-4 h-4 text-primary" />
-            <span>مؤشرات الأداء:</span>
-            <span className="text-primary">{((totalSamples - errorsCount) / totalSamples * 100).toFixed(1)}%</span>
-          </div>
-          <div className="w-px h-4 bg-border hidden sm:block" />
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Shield className="w-4 h-4" />
             <span>فريق مدير المختبرات</span>

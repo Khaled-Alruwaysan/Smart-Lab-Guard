@@ -18,6 +18,7 @@ import {
   AlertTriangle,
   Microscope,
   Zap,
+  ClipboardList,
 } from "lucide-react";
 
 declare global {
@@ -70,6 +71,14 @@ const patients: Record<string, { name: string; tube: string; tubeColor: string; 
 
 type ScanResult = "success" | "error" | null;
 
+type ScanLog = {
+  id: number;
+  patientName: string;
+  test: string;
+  time: string;
+  status: "success" | "error";
+};
+
 export default function Home() {
   const [patientId, setPatientId] = useState("");
   const [activePatient, setActivePatient] = useState<typeof patients[string] | null>(null);
@@ -82,6 +91,7 @@ export default function Home() {
   const [confidence, setConfidence] = useState<number | null>(null);
   const [totalSamples, setTotalSamples] = useState(1847);
   const [errorsCount, setErrorsCount] = useState(12);
+  const [scanLogs, setScanLogs] = useState<ScanLog[]>([]);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -177,18 +187,22 @@ export default function Home() {
         updateStats(true);
         setScanResult("error");
         setScanMessage("خطأ: نقص في كمية الدم (QNS)");
+        addLog(activePatient, "error");
         return;
       }
 
       if (detectedClass === activePatient.expectedClass) {
+        playSuccessChime();
         updateStats(false);
         setScanResult("success");
         setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
+        addLog(activePatient, "success");
       } else {
         playTripleBeep();
         updateStats(true);
         setScanResult("error");
         setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب");
+        addLog(activePatient, "error");
       }
     } catch {
       setError("حدث خطأ أثناء الفحص. حاول مجدداً.");
@@ -200,6 +214,37 @@ export default function Home() {
   const updateStats = (isError: boolean) => {
     setTotalSamples((t) => t + 1);
     if (isError) setErrorsCount((e) => e + 1);
+  };
+
+  const playSuccessChime = () => {
+    try {
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.15);
+    } catch (_) {}
+  };
+
+  const addLog = (patient: typeof patients[string], status: "success" | "error") => {
+    setScanLogs((prev) =>
+      [
+        {
+          id: Date.now(),
+          patientName: patient.name,
+          test: patient.test,
+          time: new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
+          status,
+        },
+        ...prev,
+      ].slice(0, 5)
+    );
   };
 
   const playTripleBeep = () => {
@@ -240,22 +285,26 @@ export default function Home() {
     const handler = (e: KeyboardEvent) => {
       if (!activePatient) return;
       if (e.key === "7") {
+        playSuccessChime();
         updateStats(false);
         setConfidence(97);
         setScanResult("success");
         setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
+        addLog(activePatient, "success");
       } else if (e.key === "8") {
-        updateStats(true);
         playTripleBeep();
+        updateStats(true);
         setConfidence(18);
         setScanResult("error");
         setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب!");
+        addLog(activePatient, "error");
       } else if (e.key === "9") {
-        updateStats(true);
         playDoublePulse();
+        updateStats(true);
         setConfidence(31);
         setScanResult("error");
         setScanMessage("خطأ: نقص في كمية الدم (عينة QNS)");
+        addLog(activePatient, "error");
       }
     };
     window.addEventListener("keydown", handler);
@@ -625,6 +674,58 @@ export default function Home() {
                 </Card>
               ))}
             </div>
+
+            {scanLogs.length > 0 && (
+              <Card>
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-2">
+                    <ClipboardList className="w-4 h-4 text-primary" />
+                    <span className="font-semibold text-sm">سجل العمليات الأخير</span>
+                    <Badge variant="secondary" className="mr-auto text-xs">{scanLogs.length} عملية</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="overflow-hidden rounded-b-lg">
+                    <table className="w-full text-sm" dir="rtl">
+                      <thead>
+                        <tr className="bg-primary/8 border-b border-border">
+                          <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">اسم المريض</th>
+                          <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">نوع التحليل</th>
+                          <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">الوقت</th>
+                          <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">الحالة</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {scanLogs.map((log, i) => (
+                          <tr
+                            key={log.id}
+                            data-testid={`log-row-${log.id}`}
+                            className={`border-b border-border last:border-0 transition-colors ${i === 0 ? "bg-primary/5" : ""}`}
+                          >
+                            <td className="px-4 py-2.5 font-medium text-foreground">{log.patientName}</td>
+                            <td className="px-4 py-2.5 text-muted-foreground text-xs">{log.test}</td>
+                            <td className="px-4 py-2.5 text-muted-foreground text-xs" dir="ltr">{log.time}</td>
+                            <td className="px-4 py-2.5">
+                              {log.status === "success" ? (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700 dark:text-green-400 bg-green-500/10 border border-green-500/20 rounded-full px-2 py-0.5">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  مقبولة
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-destructive bg-destructive/10 border border-destructive/20 rounded-full px-2 py-0.5">
+                                  <XCircle className="w-3 h-3" />
+                                  مرفوضة
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
       </main>

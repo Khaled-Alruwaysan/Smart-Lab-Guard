@@ -351,8 +351,8 @@ export default function Home() {
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-end">
-            <Badge variant="outline" className="gap-1.5 text-xs hidden sm:flex">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+            <Badge variant="outline" className="gap-1.5 text-xs hidden sm:flex border-green-500/50 dark:border-green-400/70 text-green-700 dark:text-green-300 dark:bg-green-500/15">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500 dark:bg-green-400 animate-pulse" />
               نظام الذكاء الاصطناعي فعّال
             </Badge>
             <Button
@@ -721,24 +721,24 @@ export default function Home() {
             {scanLogs.length > 0 && (
               <div
                 data-testid="status-bar-last-scan"
-                className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition-all ${
+                className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 transition-all ${
                   scanLogs[0].status === "success"
-                    ? "bg-green-500/8 border-green-500/25"
-                    : "bg-destructive/8 border-destructive/25"
+                    ? "bg-green-500/10 dark:bg-green-500/20 border-green-500/50 dark:border-green-400/70"
+                    : "bg-destructive/10 dark:bg-destructive/20 border-destructive/50 dark:border-red-400/70"
                 }`}
               >
                 {scanLogs[0].status === "success" ? (
-                  <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
                 ) : (
-                  <XCircle className="w-4 h-4 text-destructive flex-shrink-0" />
+                  <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
                 )}
                 <div className="flex-1 min-w-0">
-                  <span className="text-xs text-muted-foreground">آخر فحص: </span>
-                  <span className="text-sm font-semibold text-foreground">{scanLogs[0].patientName}</span>
-                  <span className={`text-xs font-medium mr-2 ${
+                  <span className="text-xs text-muted-foreground dark:text-slate-300">آخر فحص: </span>
+                  <span className="text-sm font-bold text-foreground">{scanLogs[0].patientName}</span>
+                  <span className={`text-sm font-semibold mr-2 ${
                     scanLogs[0].status === "success"
-                      ? "text-green-700 dark:text-green-400"
-                      : "text-destructive"
+                      ? "text-green-700 dark:text-green-300"
+                      : "text-red-600 dark:text-red-300"
                   }`}>
                     — {scanLogs[0].status === "success" ? "✅ العينة مطابقة" : "⛔ عينة مرفوضة"}
                   </span>
@@ -746,8 +746,11 @@ export default function Home() {
                 <Button
                   onClick={() => setShowDashboard(true)}
                   size="sm"
-                  variant="outline"
-                  className="gap-1 text-xs flex-shrink-0 h-7 px-2"
+                  className={`gap-1 text-xs flex-shrink-0 h-8 px-3 ${
+                    scanLogs[0].status === "success"
+                      ? "bg-green-600 hover:bg-green-700 text-white dark:bg-green-600 dark:hover:bg-green-500"
+                      : "bg-red-600 hover:bg-red-700 text-white dark:bg-red-600 dark:hover:bg-red-500"
+                  }`}
                   data-testid="button-status-details"
                 >
                   <ExternalLink className="w-3 h-3" />

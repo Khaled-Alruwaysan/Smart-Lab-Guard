@@ -198,6 +198,7 @@ export default function Home() {
 
       if (detectedClass === "Low_Volume") {
         playDoublePulse();
+        speakArabic("تنبيه، نقص في كمية الدم");
         updateStats(true);
         setScanResult("error");
         setScanMessage("خطأ: نقص في كمية الدم (QNS)");
@@ -207,12 +208,14 @@ export default function Home() {
 
       if (detectedClass === activePatient.expectedClass) {
         playSuccessChime();
+        speakArabic("تم التحقق، العينة مطابقة");
         updateStats(false);
         setScanResult("success");
         setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
         addLog(activePatient, "success");
       } else {
         playTripleBeep();
+        speakArabic("تنبيه، لون الأنبوب خاطئ");
         updateStats(true);
         setScanResult("error");
         setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب");
@@ -293,6 +296,25 @@ export default function Home() {
     } catch (_) {}
   };
 
+  const speakArabic = (text: string) => {
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth) return;
+      synth.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ar-SA";
+      utter.rate = 0.95;
+      utter.pitch = 1;
+      utter.volume = 1;
+      const voices = synth.getVoices();
+      const arabicVoice = voices.find(
+        (v) => v.lang.startsWith("ar") || v.lang === "ar-SA"
+      );
+      if (arabicVoice) utter.voice = arabicVoice;
+      synth.speak(utter);
+    } catch (_) {}
+  };
+
   const resetScan = () => {
     setScanResult(null);
     setScanMessage("");
@@ -319,6 +341,7 @@ export default function Home() {
       if (!activePatient) return;
       if (e.key === "7") {
         playSuccessChime();
+        speakArabic("تم التحقق، العينة مطابقة");
         updateStats(false);
         setConfidence(97);
         setScanResult("success");
@@ -326,6 +349,7 @@ export default function Home() {
         addLog(activePatient, "success");
       } else if (e.key === "8") {
         playTripleBeep();
+        speakArabic("تنبيه، لون الأنبوب خاطئ");
         updateStats(true);
         setConfidence(18);
         setScanResult("error");
@@ -333,6 +357,7 @@ export default function Home() {
         addLog(activePatient, "error");
       } else if (e.key === "9") {
         playDoublePulse();
+        speakArabic("تنبيه، نقص في كمية الدم");
         updateStats(true);
         setConfidence(31);
         setScanResult("error");
@@ -343,6 +368,15 @@ export default function Home() {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [activePatient]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  }, []);
 
   useEffect(() => {
     return () => stopCamera();

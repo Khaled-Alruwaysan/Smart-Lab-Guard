@@ -859,7 +859,7 @@ export default function Home() {
               <section>
                 <div className="flex items-center gap-2 mb-3">
                   <Activity className="w-4 h-4 text-primary" />
-                  <h3 className="font-semibold text-sm">الإحصائيات اليومية</h3>
+                  <h3 className="font-bold text-sm text-foreground dark:text-white">الإحصائيات اليومية</h3>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="rounded-xl p-4 bg-sky-50 dark:bg-sky-950/60 border-2 border-sky-300 dark:border-sky-600 flex flex-col gap-1">
@@ -909,7 +909,7 @@ export default function Home() {
               <section>
                 <div className="flex items-center gap-2 mb-3">
                   <FlaskConical className="w-4 h-4 text-primary" />
-                  <h3 className="font-semibold text-sm">مخزون الأنابيب المستخدمة</h3>
+                  <h3 className="font-bold text-sm text-foreground dark:text-white">مخزون الأنابيب المستخدمة</h3>
                   <Badge variant="secondary" className="text-xs mr-auto">تحديث فوري</Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -942,7 +942,7 @@ export default function Home() {
               <section>
                 <div className="flex items-center gap-2 mb-3">
                   <TrendingUp className="w-4 h-4 text-primary" />
-                  <h3 className="font-semibold text-sm">الأثر المالي للنظام</h3>
+                  <h3 className="font-bold text-sm text-foreground dark:text-white">الأثر المالي للنظام</h3>
                 </div>
                 {(() => {
                   const totalSuccesses = totalSamples - errorsCount;
@@ -982,7 +982,7 @@ export default function Home() {
                   <section>
                     <div className="flex items-center gap-2 mb-3">
                       <ClipboardList className="w-4 h-4 text-primary" />
-                      <h3 className="font-semibold text-sm">آخر العمليات المسجلة</h3>
+                      <h3 className="font-bold text-sm text-foreground dark:text-white">آخر العمليات المسجلة</h3>
                     </div>
                     <div className="rounded-xl border border-border overflow-hidden">
                       <table className="w-full text-sm" dir="rtl">

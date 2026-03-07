@@ -19,6 +19,11 @@ import {
   Microscope,
   Zap,
   ClipboardList,
+  LayoutDashboard,
+  X,
+  TrendingUp,
+  DollarSign,
+  Lock,
 } from "lucide-react";
 
 declare global {
@@ -92,6 +97,9 @@ export default function Home() {
   const [totalSamples, setTotalSamples] = useState(1847);
   const [errorsCount, setErrorsCount] = useState(12);
   const [scanLogs, setScanLogs] = useState<ScanLog[]>([]);
+  const [showDashboard, setShowDashboard] = useState(false);
+  const [blueTubesUsed, setBlueTubesUsed] = useState(0);
+  const [redTubesUsed, setRedTubesUsed] = useState(0);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -245,6 +253,10 @@ export default function Home() {
         ...prev,
       ].slice(0, 5)
     );
+    if (status === "success") {
+      if (patient.expectedClass === "Blue_Tube") setBlueTubesUsed((n) => n + 1);
+      else if (patient.expectedClass === "Red_Tube") setRedTubesUsed((n) => n + 1);
+    }
   };
 
   const playTripleBeep = () => {
@@ -329,10 +341,19 @@ export default function Home() {
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-end">
-            <Badge variant="outline" className="gap-1.5 text-xs">
+            <Badge variant="outline" className="gap-1.5 text-xs hidden sm:flex">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
               نظام الذكاء الاصطناعي فعّال
             </Badge>
+            <Button
+              onClick={() => setShowDashboard(true)}
+              size="sm"
+              className="gap-1.5 text-xs"
+              data-testid="button-open-dashboard"
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              لوحة التقارير الشاملة
+            </Button>
           </div>
         </div>
       </header>
@@ -738,6 +759,200 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {showDashboard && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(8px)" }}
+          onClick={(e) => { if (e.target === e.currentTarget) setShowDashboard(false); }}
+          data-testid="modal-dashboard"
+        >
+          <div
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-primary/20 shadow-2xl"
+            style={{ background: "hsl(var(--card) / 0.97)", backdropFilter: "blur(20px)" }}
+          >
+            {/* Modal Header */}
+            <div className="sticky top-0 rounded-t-2xl border-b border-border bg-primary px-6 py-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <Lock className="w-4 h-4 text-primary-foreground/80 flex-shrink-0" />
+                <div>
+                  <p className="text-xs text-primary-foreground/70 leading-tight">للمخول لهم فقط — نظام إدارة المختبرات الذكي</p>
+                  <h2 className="text-base font-bold text-primary-foreground leading-tight">لوحة التقارير والإحصائيات الشاملة</h2>
+                </div>
+              </div>
+              <Button
+                onClick={() => setShowDashboard(false)}
+                size="icon"
+                variant="ghost"
+                className="text-primary-foreground hover:bg-primary-foreground/20 flex-shrink-0"
+                data-testid="button-close-dashboard"
+              >
+                <X className="w-5 h-5" />
+              </Button>
+            </div>
+
+            <div className="p-6 flex flex-col gap-6">
+              {/* Section 1 — Daily Stats */}
+              <section>
+                <div className="flex items-center gap-2 mb-3">
+                  <Activity className="w-4 h-4 text-primary" />
+                  <h3 className="font-semibold text-sm">الإحصائيات اليومية</h3>
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    {
+                      label: "إجمالي العينات",
+                      value: totalSamples.toLocaleString("ar-EG"),
+                      sub: "منذ بدء التشغيل",
+                      color: "text-foreground",
+                      bg: "bg-primary/8",
+                    },
+                    {
+                      label: "نسبة النجاح",
+                      value: `${((totalSamples - errorsCount) / totalSamples * 100).toFixed(1)}%`,
+                      sub: "كفاءة الفحص",
+                      color: "text-primary",
+                      bg: "bg-primary/8",
+                    },
+                    {
+                      label: "الأخطاء المكتشفة",
+                      value: errorsCount.toLocaleString("ar-EG"),
+                      sub: "تراكمي",
+                      color: "text-destructive",
+                      bg: "bg-destructive/8",
+                    },
+                  ].map((s) => (
+                    <div key={s.label} className={`rounded-xl p-4 ${s.bg} border border-border`}>
+                      <p className={`text-2xl font-bold ${s.color}`} dir="ltr">{s.value}</p>
+                      <p className="text-xs font-semibold text-foreground mt-1">{s.label}</p>
+                      <p className="text-xs text-muted-foreground">{s.sub}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <Separator />
+
+              {/* Section 2 — Tube Inventory */}
+              <section>
+                <div className="flex items-center gap-2 mb-3">
+                  <FlaskConical className="w-4 h-4 text-primary" />
+                  <h3 className="font-semibold text-sm">مخزون الأنابيب المستخدمة</h3>
+                  <Badge variant="secondary" className="text-xs mr-auto">تحديث فوري</Badge>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl p-4 bg-blue-500/8 border border-blue-500/20 flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0">
+                      <TestTube className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold text-blue-600 dark:text-blue-400" dir="ltr">{blueTubesUsed}</p>
+                      <p className="text-xs font-semibold text-foreground">أنبوب أزرق (PT/PTT)</p>
+                      <p className="text-xs text-muted-foreground">Blue Tube — تخثر الدم</p>
+                    </div>
+                  </div>
+                  <div className="rounded-xl p-4 bg-red-500/8 border border-red-500/20 flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
+                      <TestTube className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold text-red-600 dark:text-red-400" dir="ltr">{redTubesUsed}</p>
+                      <p className="text-xs font-semibold text-foreground">أنبوب أحمر (Chemistry)</p>
+                      <p className="text-xs text-muted-foreground">Red Tube — كيمياء الدم</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <Separator />
+
+              {/* Section 3 — Financial Impact */}
+              <section>
+                <div className="flex items-center gap-2 mb-3">
+                  <TrendingUp className="w-4 h-4 text-primary" />
+                  <h3 className="font-semibold text-sm">الأثر المالي للنظام</h3>
+                </div>
+                {(() => {
+                  const sessionScans = totalSamples - 1847;
+                  const sessionErrors = errorsCount - 12;
+                  const sessionSuccesses = sessionScans - sessionErrors;
+                  const savedLosses = Math.max(0, sessionErrors) * 50;
+                  const operationalGain = Math.max(0, sessionSuccesses) * 15;
+                  return (
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-xl p-4 bg-green-500/8 border border-green-500/20">
+                        <div className="flex items-center gap-1.5 mb-2">
+                          <DollarSign className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
+                          <p className="text-xs font-semibold text-green-700 dark:text-green-400">الخسائر التي تم منعها</p>
+                        </div>
+                        <p className="text-2xl font-bold text-green-700 dark:text-green-400" dir="ltr">
+                          {savedLosses.toLocaleString("ar-EG")} ر.س
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">{Math.max(0, sessionErrors)} خطأ × ٥٠ ر.س</p>
+                      </div>
+                      <div className="rounded-xl p-4 bg-primary/8 border border-primary/20">
+                        <div className="flex items-center gap-1.5 mb-2">
+                          <TrendingUp className="w-3.5 h-3.5 text-primary" />
+                          <p className="text-xs font-semibold text-primary">كفاءة التشغيل</p>
+                        </div>
+                        <p className="text-2xl font-bold text-primary" dir="ltr">
+                          {operationalGain.toLocaleString("ar-EG")} ر.س
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">{Math.max(0, sessionSuccesses)} نجاح × ١٥ ر.س</p>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </section>
+
+              {/* Recent Log inside modal */}
+              {scanLogs.length > 0 && (
+                <>
+                  <Separator />
+                  <section>
+                    <div className="flex items-center gap-2 mb-3">
+                      <ClipboardList className="w-4 h-4 text-primary" />
+                      <h3 className="font-semibold text-sm">آخر العمليات المسجلة</h3>
+                    </div>
+                    <div className="rounded-xl border border-border overflow-hidden">
+                      <table className="w-full text-sm" dir="rtl">
+                        <thead>
+                          <tr className="bg-muted/60 border-b border-border">
+                            <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">المريض</th>
+                            <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">التحليل</th>
+                            <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">الوقت</th>
+                            <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">الحالة</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {scanLogs.map((log) => (
+                            <tr key={log.id} className="border-b border-border last:border-0">
+                              <td className="px-4 py-2.5 font-medium text-foreground">{log.patientName}</td>
+                              <td className="px-4 py-2.5 text-muted-foreground text-xs">{log.test}</td>
+                              <td className="px-4 py-2.5 text-muted-foreground text-xs" dir="ltr">{log.time}</td>
+                              <td className="px-4 py-2.5">
+                                {log.status === "success" ? (
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700 dark:text-green-400 bg-green-500/10 border border-green-500/20 rounded-full px-2 py-0.5">
+                                    <CheckCircle2 className="w-3 h-3" />مقبولة
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-destructive bg-destructive/10 border border-destructive/20 rounded-full px-2 py-0.5">
+                                    <XCircle className="w-3 h-3" />مرفوضة
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <style>{`
         @keyframes scanLine {

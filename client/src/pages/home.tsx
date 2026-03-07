@@ -279,7 +279,7 @@ export default function Home() {
               <CardHeader className="pb-3">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-primary" />
-                  <span className="font-semibold text-sm">استدعاء المريض</span>
+                  <span className="font-semibold text-sm">رقم ملف المريض</span>
                 </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
@@ -298,9 +298,10 @@ export default function Home() {
                     data-testid="button-check-patient"
                     onClick={checkPatient}
                     size="default"
+                    variant="outline"
                     className="flex-shrink-0"
                   >
-                    استدعاء
+                    ادخل
                   </Button>
                 </div>
 

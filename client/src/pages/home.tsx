@@ -336,8 +336,14 @@ export default function Home() {
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-md bg-primary flex items-center justify-center flex-shrink-0">
-              <Shield className="w-5 h-5 text-primary-foreground" />
+            <img
+              src="https://upload.wikimedia.org/wikipedia/ar/f/fe/Saudi_Ministry_of_Health_Logo.svg"
+              alt="وزارة الصحة"
+              className="moh-logo h-9 w-auto flex-shrink-0"
+            />
+            <div className="w-px h-8 bg-border flex-shrink-0" />
+            <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center flex-shrink-0">
+              <Shield className="w-4 h-4 text-primary-foreground" />
             </div>
             <div>
               <h1 className="text-base font-bold text-foreground leading-tight">Smart Lab Guard</h1>
@@ -754,11 +760,14 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-border mt-auto bg-card">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-around gap-4 flex-wrap">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Shield className="w-4 h-4" />
             <span>فريق مدراء المختبرات</span>
           </div>
+          <p className="text-xs text-muted-foreground text-center">
+            نظام تجريبي متوافق مع معايير جودة المختبرات الطبية بوزارة الصحة
+          </p>
         </div>
       </footer>
 
@@ -794,6 +803,20 @@ export default function Home() {
             </div>
 
             <div className="p-6 flex flex-col gap-6">
+              {/* Official MOH Branding */}
+              <div className="flex items-center gap-4 rounded-xl bg-muted/50 border border-border px-5 py-4">
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/ar/f/fe/Saudi_Ministry_of_Health_Logo.svg"
+                  alt="وزارة الصحة"
+                  className="moh-logo h-14 w-auto flex-shrink-0"
+                />
+                <div className="flex-1 text-right">
+                  <p className="text-sm font-bold text-foreground leading-tight">المملكة العربية السعودية</p>
+                  <p className="text-sm font-bold text-primary leading-tight">وزارة الصحة</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">نظام إدارة المختبرات الذكي — Smart Lab Guard</p>
+                </div>
+              </div>
+
               {/* Section 1 — Daily Stats */}
               <section>
                 <div className="flex items-center gap-2 mb-3">
@@ -969,6 +992,16 @@ export default function Home() {
         .scan-line-fast {
           animation: scanLine 0.7s linear infinite;
           box-shadow: 0 0 20px hsl(var(--primary)), 0 0 40px hsl(var(--primary) / 0.5);
+        }
+
+        /* ── MOH Logo theme adaptation ── */
+        .moh-logo {
+          filter: none;
+          transition: filter 0.3s;
+        }
+        .dark .moh-logo,
+        .presentation-mode .moh-logo {
+          filter: brightness(0) invert(1);
         }
 
         /* ── Presentation / High-Contrast Mode ── */

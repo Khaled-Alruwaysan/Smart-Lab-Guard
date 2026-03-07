@@ -633,7 +633,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-around gap-4 flex-wrap">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Shield className="w-4 h-4" />
-            <span>فريق مدير المختبرات</span>
+            <span>فريق مدراء المختبرات</span>
           </div>
         </div>
       </footer>

@@ -18,7 +18,7 @@ export default function Landing() {
           </div>
           <div>
             <h1 className="text-5xl font-extrabold text-white tracking-tight leading-tight">
-              TubeCheck
+              Smart Lab Guard
             </h1>
             <p className="text-teal-300 text-lg font-medium mt-2">
               نظام ذكي للتحقق من أنابيب سحب الدم
@@ -41,7 +41,7 @@ export default function Landing() {
           </p>
           <p className="text-slate-300 leading-8">
             يقوم{" "}
-            <span className="font-bold text-white">TubeCheck</span>{" "}
+            <span className="font-bold text-white">Smart Lab Guard</span>{" "}
             بمسح أنبوب سحب الدم والتأكد فورًا من اللون الصحيح ومستوى التعبئة
             المناسب قبل وصول العينة إلى المختبر.
           </p>

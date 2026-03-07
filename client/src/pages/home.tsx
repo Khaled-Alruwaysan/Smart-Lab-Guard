@@ -82,6 +82,7 @@ type ScanResult = "success" | "error" | null;
 
 type ScanLog = {
   id: number;
+  fileId: string;
   patientName: string;
   test: string;
   time: string;
@@ -214,7 +215,7 @@ export default function Home() {
         updateStats(true);
         setScanResult("error");
         setScanMessage("خطأ: نقص في كمية الدم (QNS)");
-        addLog(activePatient, "error");
+        addLog(activePatient, patientId.trim(), "error");
         return;
       }
 
@@ -224,14 +225,14 @@ export default function Home() {
         updateStats(false);
         setScanResult("success");
         setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
-        addLog(activePatient, "success");
+        addLog(activePatient, patientId.trim(), "success");
       } else {
         playTripleBeep();
         speakArabic("تنبيه، لون الأنبوب خاطئ");
         updateStats(true);
         setScanResult("error");
         setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب");
-        addLog(activePatient, "error");
+        addLog(activePatient, patientId.trim(), "error");
       }
     } catch {
       setError("حدث خطأ أثناء الفحص. حاول مجدداً.");
@@ -261,11 +262,12 @@ export default function Home() {
     } catch (_) {}
   };
 
-  const addLog = (patient: typeof patients[string], status: "success" | "error") => {
+  const addLog = (patient: typeof patients[string], fileId: string, status: "success" | "error") => {
     setScanLogs((prev) =>
       [
         {
           id: Date.now(),
+          fileId,
           patientName: patient.name,
           test: patient.test,
           time: new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
@@ -358,7 +360,7 @@ export default function Home() {
         setConfidence(97);
         setScanResult("success");
         setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
-        addLog(activePatient, "success");
+        addLog(activePatient, patientId.trim(), "success");
       } else if (e.key === "8") {
         playTripleBeep();
         speakArabic("تنبيه، لون الأنبوب خاطئ");
@@ -366,7 +368,7 @@ export default function Home() {
         setConfidence(18);
         setScanResult("error");
         setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب!");
-        addLog(activePatient, "error");
+        addLog(activePatient, patientId.trim(), "error");
       } else if (e.key === "9") {
         playDoublePulse();
         speakArabic("تنبيه، نقص في كمية الدم");
@@ -374,12 +376,12 @@ export default function Home() {
         setConfidence(31);
         setScanResult("error");
         setScanMessage("خطأ: نقص في كمية الدم (عينة QNS)");
-        addLog(activePatient, "error");
+        addLog(activePatient, patientId.trim(), "error");
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [activePatient]);
+  }, [activePatient, patientId]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.speechSynthesis) {
@@ -986,7 +988,7 @@ export default function Home() {
                       <table className="w-full text-sm" dir="rtl">
                         <thead>
                           <tr className="bg-muted/60 border-b border-border">
-                            <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">المريض</th>
+                            <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">رقم الملف</th>
                             <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">التحليل</th>
                             <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">الوقت</th>
                             <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-2">الحالة</th>
@@ -995,7 +997,7 @@ export default function Home() {
                         <tbody>
                           {scanLogs.map((log) => (
                             <tr key={log.id} className="border-b border-border last:border-0">
-                              <td className="px-4 py-2.5 font-medium text-foreground">{log.patientName}</td>
+                              <td className="px-4 py-2.5 font-bold text-foreground tracking-wide" dir="ltr">{log.fileId}</td>
                               <td className="px-4 py-2.5 text-muted-foreground text-xs">{log.test}</td>
                               <td className="px-4 py-2.5 text-muted-foreground text-xs" dir="ltr">{log.time}</td>
                               <td className="px-4 py-2.5">

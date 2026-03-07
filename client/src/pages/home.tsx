@@ -22,7 +22,7 @@ import {
 
 declare global {
   interface Window {
-    tmimage: {
+    tmImage: {
       load: (modelURL: string, metadataURL: string) => Promise<{
         getTotalClasses: () => number;
         predict: (input: HTMLCanvasElement | HTMLVideoElement | HTMLImageElement) => Promise<Array<{ className: string; probability: number }>>;
@@ -85,7 +85,7 @@ export default function Home() {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const modelRef = useRef<Awaited<ReturnType<typeof window.tmimage.load>> | null>(null);
+  const modelRef = useRef<Awaited<ReturnType<typeof window.tmImage.load>> | null>(null);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -99,29 +99,38 @@ export default function Home() {
   }, []);
 
   const initCamera = useCallback(async () => {
-    if (!window.tmimage) {
-      setError("جاري تحميل نظام الذكاء الاصطناعي...");
-      return;
-    }
     setModelLoading(true);
     setError(null);
     setScanResult(null);
+    stopCamera();
     try {
-      stopCamera();
-      if (!modelRef.current) {
-        const modelURL = MODEL_URL + "model.json";
-        const metadataURL = MODEL_URL + "metadata.json";
-        modelRef.current = await window.tmimage.load(modelURL, metadataURL);
+      if (!window.tmImage) {
+        throw new Error("لم يتم تحميل مكتبة الذكاء الاصطناعي بعد. أعد تحميل الصفحة.");
       }
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      if (!modelRef.current) {
+        try {
+          modelRef.current = await window.tmImage.load(
+            MODEL_URL + "model.json",
+            MODEL_URL + "metadata.json"
+          );
+        } catch {
+          throw new Error("فشل تحميل نموذج الذكاء الاصطناعي. تحقق من اتصالك بالإنترنت.");
+        }
+      }
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      } catch {
+        throw new Error("تعذّر تشغيل الكاميرا. تأكد من منح الإذن للوصول إليها.");
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
       }
       setCameraReady(true);
-    } catch {
-      setError("تعذّر تشغيل الكاميرا. تأكد من منح الإذن للوصول إليها.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ غير متوقع.");
     } finally {
       setModelLoading(false);
     }
@@ -497,7 +506,7 @@ export default function Home() {
                           ) : (
                             <>
                               <Scan className="w-4 h-4" />
-                              إجراء الفحص الذكي
+                              التقاط وفحص العينة
                             </>
                           )}
                         </Button>

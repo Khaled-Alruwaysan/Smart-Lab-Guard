@@ -860,35 +860,44 @@ export default function Home() {
                   <h3 className="font-semibold text-sm">الإحصائيات اليومية</h3>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
-                  {[
-                    {
-                      label: "إجمالي العينات",
-                      value: totalSamples.toLocaleString("ar-EG"),
-                      sub: "منذ بدء التشغيل",
-                      color: "text-foreground",
-                      bg: "bg-primary/8",
-                    },
-                    {
-                      label: "نسبة النجاح",
-                      value: `${((totalSamples - errorsCount) / totalSamples * 100).toFixed(1)}%`,
-                      sub: "كفاءة الفحص",
-                      color: "text-primary",
-                      bg: "bg-primary/8",
-                    },
-                    {
-                      label: "الأخطاء المكتشفة",
-                      value: errorsCount.toLocaleString("ar-EG"),
-                      sub: "تراكمي",
-                      color: "text-destructive",
-                      bg: "bg-destructive/8",
-                    },
-                  ].map((s) => (
-                    <div key={s.label} className={`rounded-xl p-4 ${s.bg} border border-border`}>
-                      <p className={`text-2xl font-bold ${s.color}`} dir="ltr">{s.value}</p>
-                      <p className="text-xs font-semibold text-foreground mt-1">{s.label}</p>
-                      <p className="text-xs text-muted-foreground">{s.sub}</p>
+                  <div className="rounded-xl p-4 bg-sky-50 dark:bg-sky-950/60 border-2 border-sky-300 dark:border-sky-600 flex flex-col gap-1">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-semibold text-sky-700 dark:text-sky-300">إجمالي العينات</span>
+                      <span className="w-7 h-7 rounded-lg bg-sky-100 dark:bg-sky-900 flex items-center justify-center">
+                        <Activity className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                      </span>
                     </div>
-                  ))}
+                    <p className="text-3xl font-extrabold text-sky-700 dark:text-sky-200 leading-none" dir="ltr">
+                      {totalSamples.toLocaleString("ar-EG")}
+                    </p>
+                    <p className="text-xs text-sky-600/70 dark:text-sky-400/80 mt-0.5">منذ بدء التشغيل</p>
+                  </div>
+
+                  <div className="rounded-xl p-4 bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-300 dark:border-emerald-600 flex flex-col gap-1">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">نسبة النجاح</span>
+                      <span className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900 flex items-center justify-center">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      </span>
+                    </div>
+                    <p className="text-3xl font-extrabold text-emerald-700 dark:text-emerald-200 leading-none" dir="ltr">
+                      {((totalSamples - errorsCount) / totalSamples * 100).toFixed(1)}%
+                    </p>
+                    <p className="text-xs text-emerald-600/70 dark:text-emerald-400/80 mt-0.5">كفاءة الفحص</p>
+                  </div>
+
+                  <div className="rounded-xl p-4 bg-red-50 dark:bg-red-950/60 border-2 border-red-300 dark:border-red-600 flex flex-col gap-1">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-semibold text-red-700 dark:text-red-300">الأخطاء المكتشفة</span>
+                      <span className="w-7 h-7 rounded-lg bg-red-100 dark:bg-red-900 flex items-center justify-center">
+                        <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                      </span>
+                    </div>
+                    <p className="text-3xl font-extrabold text-red-600 dark:text-red-300 leading-none" dir="ltr">
+                      {errorsCount.toLocaleString("ar-EG")}
+                    </p>
+                    <p className="text-xs text-red-600/70 dark:text-red-400/80 mt-0.5">تراكمي</p>
+                  </div>
                 </div>
               </section>
 

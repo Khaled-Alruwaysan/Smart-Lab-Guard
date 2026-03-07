@@ -27,6 +27,7 @@ import {
   Sun,
   Moon,
   ExternalLink,
+  Check,
 } from "lucide-react";
 
 declare global {
@@ -104,6 +105,7 @@ export default function Home() {
   const [blueTubesUsed, setBlueTubesUsed] = useState(0);
   const [redTubesUsed, setRedTubesUsed] = useState(0);
   const [presentationMode, setPresentationMode] = useState(false);
+  const [clearing, setClearing] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -295,6 +297,21 @@ export default function Home() {
     setScanResult(null);
     setScanMessage("");
     setConfidence(null);
+  };
+
+  const confirmAndClear = () => {
+    setClearing(true);
+    setTimeout(() => {
+      setPatientId("");
+      setActivePatient(null);
+      setScanResult(null);
+      setScanMessage("");
+      setConfidence(null);
+      setError(null);
+      setScanLogs([]);
+      stopCamera();
+      setClearing(false);
+    }, 350);
   };
 
   useEffect(() => {
@@ -684,7 +701,9 @@ export default function Home() {
             {scanLogs.length > 0 && (
               <div
                 data-testid="status-bar-last-scan"
-                className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 transition-all ${
+                className={`flex items-center gap-3 rounded-xl border-2 px-4 py-3 transition-all duration-300 ${
+                  clearing ? "opacity-0 scale-95" : "opacity-100 scale-100"
+                } ${
                   scanLogs[0].status === "success"
                     ? "bg-green-500/10 dark:bg-green-500/20 border-green-500/50 dark:border-green-400/70"
                     : "bg-destructive/10 dark:bg-destructive/20 border-destructive/50 dark:border-red-400/70"
@@ -707,17 +726,17 @@ export default function Home() {
                   </span>
                 </div>
                 <Button
-                  onClick={() => setShowDashboard(true)}
+                  onClick={confirmAndClear}
                   size="sm"
-                  className={`gap-1 text-xs flex-shrink-0 h-8 px-3 ${
+                  className={`gap-1.5 text-xs flex-shrink-0 h-8 px-4 font-semibold ${
                     scanLogs[0].status === "success"
                       ? "bg-green-600 hover:bg-green-700 text-white dark:bg-green-600 dark:hover:bg-green-500"
                       : "bg-red-600 hover:bg-red-700 text-white dark:bg-red-600 dark:hover:bg-red-500"
                   }`}
-                  data-testid="button-status-details"
+                  data-testid="button-status-confirm"
                 >
-                  <ExternalLink className="w-3 h-3" />
-                  التفاصيل
+                  <Check className="w-3.5 h-3.5" />
+                  موافق
                 </Button>
               </div>
             )}

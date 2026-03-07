@@ -298,7 +298,6 @@ export default function Home() {
                     data-testid="button-check-patient"
                     onClick={checkPatient}
                     size="default"
-                    variant="outline"
                     className="flex-shrink-0"
                   >
                     ادخل

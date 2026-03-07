@@ -25,15 +25,8 @@ declare global {
     tmimage: {
       load: (modelURL: string, metadataURL: string) => Promise<{
         getTotalClasses: () => number;
-        predict: (canvas: HTMLCanvasElement) => Promise<Array<{ className: string; probability: number }>>;
+        predict: (input: HTMLCanvasElement | HTMLVideoElement | HTMLImageElement) => Promise<Array<{ className: string; probability: number }>>;
       }>;
-      Webcam: new (width: number, height: number, flip: boolean) => {
-        setup: () => Promise<void>;
-        play: () => Promise<void>;
-        stop: () => void;
-        update: () => void;
-        canvas: HTMLCanvasElement;
-      };
     };
   }
 }
@@ -90,20 +83,17 @@ export default function Home() {
   const [totalSamples, setTotalSamples] = useState(1847);
   const [errorsCount, setErrorsCount] = useState(12);
 
-  const webcamRef = useRef<InstanceType<typeof window.tmimage.Webcam> | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const modelRef = useRef<Awaited<ReturnType<typeof window.tmimage.load>> | null>(null);
-  const webcamContainerRef = useRef<HTMLDivElement>(null);
-  const animFrameRef = useRef<number | null>(null);
 
   const stopCamera = useCallback(() => {
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    if (webcamRef.current) {
-      try { webcamRef.current.stop(); } catch (_) {}
-      webcamRef.current = null;
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
     }
-    if (webcamContainerRef.current) {
-      const canvas = webcamContainerRef.current.querySelector("canvas");
-      if (canvas) canvas.remove();
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
     }
     setCameraReady(false);
   }, []);
@@ -118,29 +108,21 @@ export default function Home() {
     setScanResult(null);
     try {
       stopCamera();
-      const modelURL = MODEL_URL + "model.json";
-      const metadataURL = MODEL_URL + "metadata.json";
-      modelRef.current = await window.tmimage.load(modelURL, metadataURL);
-
-      const webcam = new window.tmimage.Webcam(300, 300, true);
-      await webcam.setup();
-      await webcam.play();
-      webcamRef.current = webcam;
-
-      if (webcamContainerRef.current) {
-        webcam.canvas.style.width = "100%";
-        webcam.canvas.style.height = "100%";
-        webcam.canvas.style.objectFit = "cover";
-        webcamContainerRef.current.appendChild(webcam.canvas);
+      if (!modelRef.current) {
+        const modelURL = MODEL_URL + "model.json";
+        const metadataURL = MODEL_URL + "metadata.json";
+        modelRef.current = await window.tmimage.load(modelURL, metadataURL);
       }
-
-      const loop = () => {
-        webcam.update();
-        animFrameRef.current = requestAnimationFrame(loop);
-      };
-      animFrameRef.current = requestAnimationFrame(loop);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment", width: 340, height: 300 },
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
       setCameraReady(true);
-    } catch (err) {
+    } catch {
       setError("تعذّر تشغيل الكاميرا. تأكد من منح الإذن للوصول إليها.");
     } finally {
       setModelLoading(false);
@@ -155,20 +137,20 @@ export default function Home() {
       setScanMessage("");
       setConfidence(null);
       setError(null);
-      if (!cameraReady) initCamera();
+      stopCamera();
     } else {
       setError("رقم الملف غير موجود. جرّب: 101، 102، 103، أو 104");
     }
   };
 
   const startScan = async () => {
-    if (!modelRef.current || !webcamRef.current || !activePatient) return;
+    if (!modelRef.current || !videoRef.current || !activePatient) return;
     setScanning(true);
     setScanResult(null);
     setConfidence(null);
     await new Promise((r) => setTimeout(r, 800));
     try {
-      const prediction = await modelRef.current.predict(webcamRef.current.canvas);
+      const prediction = await modelRef.current.predict(videoRef.current);
       let top = prediction[0];
       prediction.forEach((p) => { if (p.probability > top.probability) top = p; });
       const prob = Math.round(top.probability * 100);
@@ -401,9 +383,9 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   {[
-                    { key: "1", desc: "العينة مطابقة (نجاح)" },
-                    { key: "2", desc: "لون الأنبوب خاطئ + تنبيه" },
-                    { key: "3", desc: "نقص في الكمية QNS + تنبيه" },
+                    { key: "1", desc: "محاكاة: العينة مطابقة" },
+                    { key: "2", desc: "محاكاة: لون الأنبوب خاطئ" },
+                    { key: "3", desc: "محاكاة: نقص في الكمية QNS" },
                   ].map((s) => (
                     <div key={s.key} className="flex items-center gap-2">
                       <kbd className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-xs font-mono border border-border">{s.key}</kbd>
@@ -444,31 +426,44 @@ export default function Home() {
                   className="relative rounded-md overflow-hidden border-2 border-primary/40 bg-muted"
                   style={{ width: "100%", maxWidth: "340px", height: "300px" }}
                 >
-                  <div ref={webcamContainerRef} className="w-full h-full" />
+                  <video
+                    ref={videoRef}
+                    className="w-full h-full object-cover"
+                    autoPlay
+                    playsInline
+                    muted
+                    style={{ display: cameraReady ? "block" : "none", transform: "scaleX(-1)" }}
+                  />
                   {!cameraReady && !modelLoading && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                       <div className="w-12 h-12 rounded-full bg-muted-foreground/10 flex items-center justify-center">
                         <Microscope className="w-6 h-6 text-muted-foreground" />
                       </div>
                       <p className="text-sm text-muted-foreground text-center px-4">
-                        {activePatient ? "جاري تشغيل الكاميرا..." : "ادخل رقم ملف المريض لتشغيل الكاميرا"}
+                        {activePatient ? "اضغط تشغيل الكاميرا للبدء" : "ادخل رقم ملف المريض أولاً"}
                       </p>
                     </div>
                   )}
                   {modelLoading && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 backdrop-blur-sm">
                       <RefreshCw className="w-8 h-8 text-primary animate-spin" />
-                      <p className="text-sm text-foreground font-medium">جاري تحميل نموذج الذكاء الاصطناعي...</p>
+                      <p className="text-sm text-foreground font-medium">جاري تحميل النموذج والكاميرا...</p>
                     </div>
                   )}
-                  {cameraReady && (
+                  {cameraReady && !scanning && !scanResult && (
                     <div className="scan-line absolute w-full h-[3px] bg-primary/50 top-0 left-0 pointer-events-none z-10" />
+                  )}
+                  {scanning && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/60 backdrop-blur-sm z-20">
+                      <RefreshCw className="w-10 h-10 text-primary animate-spin" />
+                      <p className="text-sm font-semibold text-foreground">جاري تحليل العينة...</p>
+                    </div>
                   )}
                 </div>
 
-                <div className="flex gap-2 w-full max-w-sm">
+                <div className="flex flex-col gap-2 w-full max-w-sm">
                   {!activePatient ? (
-                    <Button disabled className="flex-1 gap-2" data-testid="button-scan-disabled">
+                    <Button disabled className="w-full gap-2" data-testid="button-scan-disabled">
                       <Scan className="w-4 h-4" />
                       ادخل رقم مريض أولاً
                     </Button>
@@ -476,40 +471,44 @@ export default function Home() {
                     <Button
                       onClick={initCamera}
                       disabled={modelLoading}
-                      className="flex-1 gap-2"
+                      className="w-full gap-2"
                       data-testid="button-init-camera"
                     >
                       <Camera className="w-4 h-4" />
-                      {modelLoading ? "جاري التحميل..." : "تشغيل الكاميرا"}
+                      {modelLoading ? "جاري تحميل النموذج..." : "تشغيل الكاميرا"}
                     </Button>
                   ) : (
                     <>
-                      <Button
-                        onClick={startScan}
-                        disabled={scanning}
-                        className="flex-1 gap-2"
-                        data-testid="button-start-scan"
-                      >
-                        {scanning ? (
-                          <>
-                            <RefreshCw className="w-4 h-4 animate-spin" />
-                            جاري الفحص...
-                          </>
-                        ) : (
-                          <>
-                            <Scan className="w-4 h-4" />
-                            إجراء الفحص البصري
-                          </>
-                        )}
-                      </Button>
+                      {!scanResult && (
+                        <Button
+                          onClick={startScan}
+                          disabled={scanning}
+                          className="w-full gap-2"
+                          size="lg"
+                          data-testid="button-start-scan"
+                        >
+                          {scanning ? (
+                            <>
+                              <RefreshCw className="w-4 h-4 animate-spin" />
+                              جاري تحليل العينة...
+                            </>
+                          ) : (
+                            <>
+                              <Scan className="w-4 h-4" />
+                              إجراء الفحص الذكي
+                            </>
+                          )}
+                        </Button>
+                      )}
                       {scanResult && (
                         <Button
                           onClick={resetScan}
                           variant="outline"
-                          size="icon"
+                          className="w-full gap-2"
                           data-testid="button-reset-scan"
                         >
                           <RefreshCw className="w-4 h-4" />
+                          إعادة الفحص
                         </Button>
                       )}
                     </>

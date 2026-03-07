@@ -40,13 +40,14 @@ declare global {
 
 const MODEL_URL = "https://teachablemachine.withgoogle.com/models/n8x0rUYnE/";
 
-const patients: Record<string, { name: string; tube: string; tubeColor: string; test: string; priority: string }> = {
+const patients: Record<string, { name: string; tube: string; tubeColor: string; test: string; priority: string; expectedClass: string }> = {
   "101": {
     name: "أحمد السالم",
     tube: "Blue (PT/PTT)",
     tubeColor: "#3b82f6",
     test: "تحليل تخثر الدم",
     priority: "عاجل",
+    expectedClass: "Blue_Tube",
   },
   "102": {
     name: "سارة محمد",
@@ -54,6 +55,7 @@ const patients: Record<string, { name: string; tube: string; tubeColor: string; 
     tubeColor: "#ef4444",
     test: "تحليل كيمياء الدم",
     priority: "روتيني",
+    expectedClass: "Red_Tube",
   },
   "103": {
     name: "فهد العتيبي",
@@ -61,6 +63,7 @@ const patients: Record<string, { name: string; tube: string; tubeColor: string; 
     tubeColor: "#8b5cf6",
     test: "صورة الدم الكاملة",
     priority: "عاجل",
+    expectedClass: "Blue_Tube",
   },
   "104": {
     name: "نورة الزهراني",
@@ -68,6 +71,7 @@ const patients: Record<string, { name: string; tube: string; tubeColor: string; 
     tubeColor: "#22c55e",
     test: "تحليل الهرمونات",
     priority: "روتيني",
+    expectedClass: "Red_Tube",
   },
 };
 
@@ -158,25 +162,44 @@ export default function Home() {
   };
 
   const startScan = async () => {
-    if (!modelRef.current || !webcamRef.current) return;
+    if (!modelRef.current || !webcamRef.current || !activePatient) return;
     setScanning(true);
     setScanResult(null);
+    setConfidence(null);
     await new Promise((r) => setTimeout(r, 800));
     try {
       const prediction = await modelRef.current.predict(webcamRef.current.canvas);
       let top = prediction[0];
       prediction.forEach((p) => { if (p.probability > top.probability) top = p; });
       const prob = Math.round(top.probability * 100);
+      const detectedClass = top.className;
+
+      if (detectedClass === "Background") {
+        setScanResult(null);
+        setScanMessage("");
+        setConfidence(null);
+        return;
+      }
+
       setConfidence(prob);
-      const isError = !(top.className.toLowerCase().includes("correct") || top.probability > 0.8);
-      updateStats(isError);
-      if (!isError) {
+
+      if (detectedClass === "Low_Volume") {
+        playAlert();
+        updateStats(true);
+        setScanResult("error");
+        setScanMessage("خطأ: نقص في كمية الدم (QNS)");
+        return;
+      }
+
+      if (detectedClass === activePatient.expectedClass) {
+        updateStats(false);
         setScanResult("success");
         setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
       } else {
         playAlert();
+        updateStats(true);
         setScanResult("error");
-        setScanMessage("العينة غير مطابقة أو الكمية غير كافية (QNS).");
+        setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب");
       }
     } catch {
       setError("حدث خطأ أثناء الفحص. حاول مجدداً.");

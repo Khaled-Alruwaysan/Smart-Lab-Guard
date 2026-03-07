@@ -681,43 +681,6 @@ export default function Home() {
               </CardContent>
             </Card>
 
-            <div className="grid grid-cols-3 gap-4">
-              {[
-                {
-                  icon: Activity,
-                  label: "عينات فُحصت",
-                  value: totalSamples.toLocaleString("ar-EG"),
-                  sub: "إجمالي",
-                  color: "",
-                },
-                {
-                  icon: AlertTriangle,
-                  label: "أخطاء مكتشفة",
-                  value: errorsCount.toLocaleString("ar-EG"),
-                  sub: "تراكمي",
-                  color: "text-destructive",
-                },
-                {
-                  icon: TestTube,
-                  label: "مؤشرات الأداء",
-                  value: `${((totalSamples - errorsCount) / totalSamples * 100).toFixed(1)}%`,
-                  sub: "نسبة النجاح",
-                  color: "text-primary",
-                },
-              ].map((stat) => (
-                <Card key={stat.label} data-testid={`card-stat-${stat.label}`}>
-                  <CardContent className="pt-4 pb-4 flex flex-col gap-1.5">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <stat.icon className="w-3.5 h-3.5" />
-                      <span className="text-xs">{stat.label}</span>
-                    </div>
-                    <p className={`text-xl font-bold ${stat.color || "text-foreground"}`} dir="ltr">{stat.value}</p>
-                    <p className="text-xs text-muted-foreground">{stat.sub}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
             {scanLogs.length > 0 && (
               <div
                 data-testid="status-bar-last-scan"

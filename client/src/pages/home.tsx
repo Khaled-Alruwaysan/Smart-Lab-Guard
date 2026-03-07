@@ -913,24 +913,24 @@ export default function Home() {
                   <Badge variant="secondary" className="text-xs mr-auto">تحديث فوري</Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl p-4 bg-blue-500/8 border border-blue-500/20 flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0">
+                  <div className="rounded-xl p-4 bg-blue-50 dark:bg-blue-950/60 border-2 border-blue-300 dark:border-blue-600 flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-blue-500 dark:bg-blue-600 flex items-center justify-center flex-shrink-0">
                       <TestTube className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-blue-600 dark:text-blue-400" dir="ltr">{blueTubesUsed}</p>
-                      <p className="text-xs font-semibold text-foreground">أنبوب أزرق (PT/PTT)</p>
-                      <p className="text-xs text-muted-foreground">Blue Tube — تخثر الدم</p>
+                      <p className="text-2xl font-extrabold text-blue-700 dark:text-blue-200" dir="ltr">{blueTubesUsed}</p>
+                      <p className="text-xs font-semibold text-blue-800 dark:text-blue-300">أنبوب أزرق (PT/PTT)</p>
+                      <p className="text-xs text-blue-600/70 dark:text-blue-400/80">Blue Tube — تخثر الدم</p>
                     </div>
                   </div>
-                  <div className="rounded-xl p-4 bg-red-500/8 border border-red-500/20 flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
+                  <div className="rounded-xl p-4 bg-red-50 dark:bg-red-950/60 border-2 border-red-300 dark:border-red-600 flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-red-500 dark:bg-red-600 flex items-center justify-center flex-shrink-0">
                       <TestTube className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-red-600 dark:text-red-400" dir="ltr">{redTubesUsed}</p>
-                      <p className="text-xs font-semibold text-foreground">أنبوب أحمر (Chemistry)</p>
-                      <p className="text-xs text-muted-foreground">Red Tube — كيمياء الدم</p>
+                      <p className="text-2xl font-extrabold text-red-700 dark:text-red-200" dir="ltr">{redTubesUsed}</p>
+                      <p className="text-xs font-semibold text-red-800 dark:text-red-300">أنبوب أحمر (Chemistry)</p>
+                      <p className="text-xs text-red-600/70 dark:text-red-400/80">Red Tube — كيمياء الدم</p>
                     </div>
                   </div>
                 </div>
@@ -950,25 +950,25 @@ export default function Home() {
                   const operationalGain = totalSuccesses * 15;
                   return (
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="rounded-xl p-4 bg-green-500/8 border border-green-500/20">
+                      <div className="rounded-xl p-4 bg-green-50 dark:bg-green-950/60 border-2 border-green-300 dark:border-green-600">
                         <div className="flex items-center gap-1.5 mb-2">
-                          <DollarSign className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
-                          <p className="text-xs font-semibold text-green-700 dark:text-green-400">الخسائر التي تم منعها</p>
+                          <DollarSign className="w-3.5 h-3.5 text-green-700 dark:text-green-400" />
+                          <p className="text-xs font-semibold text-green-800 dark:text-green-300">الخسائر التي تم منعها</p>
                         </div>
-                        <p className="text-2xl font-bold text-green-700 dark:text-green-400" dir="ltr">
+                        <p className="text-2xl font-extrabold text-green-700 dark:text-green-200" dir="ltr">
                           {savedLosses.toLocaleString("ar-EG")} ر.س
                         </p>
-                        <p className="text-xs text-muted-foreground mt-1">{errorsCount} خطأ × ٥٠ ر.س</p>
+                        <p className="text-xs text-green-600/70 dark:text-green-400/80 mt-1">{errorsCount} خطأ × ٥٠ ر.س</p>
                       </div>
-                      <div className="rounded-xl p-4 bg-primary/8 border border-primary/20">
+                      <div className="rounded-xl p-4 bg-teal-50 dark:bg-teal-950/60 border-2 border-teal-300 dark:border-teal-600">
                         <div className="flex items-center gap-1.5 mb-2">
-                          <TrendingUp className="w-3.5 h-3.5 text-primary" />
-                          <p className="text-xs font-semibold text-primary">كفاءة التشغيل</p>
+                          <TrendingUp className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                          <p className="text-xs font-semibold text-teal-800 dark:text-teal-300">كفاءة التشغيل</p>
                         </div>
-                        <p className="text-2xl font-bold text-primary" dir="ltr">
+                        <p className="text-2xl font-extrabold text-teal-700 dark:text-teal-200" dir="ltr">
                           {operationalGain.toLocaleString("ar-EG")} ر.س
                         </p>
-                        <p className="text-xs text-muted-foreground mt-1">{totalSuccesses.toLocaleString("ar-EG")} نجاح × ١٥ ر.س</p>
+                        <p className="text-xs text-teal-600/70 dark:text-teal-400/80 mt-1">{totalSuccesses.toLocaleString("ar-EG")} نجاح × ١٥ ر.س</p>
                       </div>
                     </div>
                   );

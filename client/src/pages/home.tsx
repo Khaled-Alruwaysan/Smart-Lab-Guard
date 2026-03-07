@@ -113,9 +113,7 @@ export default function Home() {
         const metadataURL = MODEL_URL + "metadata.json";
         modelRef.current = await window.tmimage.load(modelURL, metadataURL);
       }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment", width: 340, height: 300 },
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -450,13 +448,17 @@ export default function Home() {
                       <p className="text-sm text-foreground font-medium">جاري تحميل النموذج والكاميرا...</p>
                     </div>
                   )}
-                  {cameraReady && !scanning && !scanResult && (
-                    <div className="scan-line absolute w-full h-[3px] bg-primary/50 top-0 left-0 pointer-events-none z-10" />
+                  {cameraReady && !scanResult && (
+                    <div
+                      className={`scan-line absolute w-full h-[4px] top-0 left-0 pointer-events-none z-10 ${
+                        scanning ? "scan-line-fast bg-primary" : "bg-primary/60"
+                      }`}
+                    />
                   )}
                   {scanning && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/60 backdrop-blur-sm z-20">
-                      <RefreshCw className="w-10 h-10 text-primary animate-spin" />
-                      <p className="text-sm font-semibold text-foreground">جاري تحليل العينة...</p>
+                    <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-background/85 backdrop-blur-sm border border-primary/30 rounded-md px-2.5 py-1 z-20">
+                      <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                      <span className="text-xs font-semibold text-foreground">جاري التحليل الذكي...</span>
                     </div>
                   )}
                 </div>
@@ -620,6 +622,10 @@ export default function Home() {
         .scan-line {
           animation: scanLine 3s linear infinite;
           box-shadow: 0 0 12px hsl(var(--primary));
+        }
+        .scan-line-fast {
+          animation: scanLine 0.7s linear infinite;
+          box-shadow: 0 0 20px hsl(var(--primary)), 0 0 40px hsl(var(--primary) / 0.5);
         }
       `}</style>
     </div>

@@ -98,12 +98,24 @@ export default function Home() {
   const [modelLoading, setModelLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
-  const [totalSamples, setTotalSamples] = useState(1847);
-  const [errorsCount, setErrorsCount] = useState(12);
+  const [totalSamples, setTotalSamples] = useState<number>(() => {
+    const v = localStorage.getItem("slg_totalSamples");
+    return v !== null ? Number(v) : 1856;
+  });
+  const [errorsCount, setErrorsCount] = useState<number>(() => {
+    const v = localStorage.getItem("slg_errorsCount");
+    return v !== null ? Number(v) : 18;
+  });
   const [scanLogs, setScanLogs] = useState<ScanLog[]>([]);
   const [showDashboard, setShowDashboard] = useState(false);
-  const [blueTubesUsed, setBlueTubesUsed] = useState(0);
-  const [redTubesUsed, setRedTubesUsed] = useState(0);
+  const [blueTubesUsed, setBlueTubesUsed] = useState<number>(() => {
+    const v = localStorage.getItem("slg_blueTubes");
+    return v !== null ? Number(v) : 919;
+  });
+  const [redTubesUsed, setRedTubesUsed] = useState<number>(() => {
+    const v = localStorage.getItem("slg_redTubes");
+    return v !== null ? Number(v) : 919;
+  });
   const [presentationMode, setPresentationMode] = useState(false);
   const [clearing, setClearing] = useState(false);
 
@@ -377,6 +389,11 @@ export default function Home() {
       };
     }
   }, []);
+
+  useEffect(() => { localStorage.setItem("slg_totalSamples", String(totalSamples)); }, [totalSamples]);
+  useEffect(() => { localStorage.setItem("slg_errorsCount", String(errorsCount)); }, [errorsCount]);
+  useEffect(() => { localStorage.setItem("slg_blueTubes", String(blueTubesUsed)); }, [blueTubesUsed]);
+  useEffect(() => { localStorage.setItem("slg_redTubes", String(redTubesUsed)); }, [redTubesUsed]);
 
   useEffect(() => {
     return () => stopCamera();
@@ -917,11 +934,9 @@ export default function Home() {
                   <h3 className="font-semibold text-sm">الأثر المالي للنظام</h3>
                 </div>
                 {(() => {
-                  const sessionScans = totalSamples - 1847;
-                  const sessionErrors = errorsCount - 12;
-                  const sessionSuccesses = sessionScans - sessionErrors;
-                  const savedLosses = Math.max(0, sessionErrors) * 50;
-                  const operationalGain = Math.max(0, sessionSuccesses) * 15;
+                  const totalSuccesses = totalSamples - errorsCount;
+                  const savedLosses = errorsCount * 50;
+                  const operationalGain = totalSuccesses * 15;
                   return (
                     <div className="grid grid-cols-2 gap-3">
                       <div className="rounded-xl p-4 bg-green-500/8 border border-green-500/20">
@@ -932,7 +947,7 @@ export default function Home() {
                         <p className="text-2xl font-bold text-green-700 dark:text-green-400" dir="ltr">
                           {savedLosses.toLocaleString("ar-EG")} ر.س
                         </p>
-                        <p className="text-xs text-muted-foreground mt-1">{Math.max(0, sessionErrors)} خطأ × ٥٠ ر.س</p>
+                        <p className="text-xs text-muted-foreground mt-1">{errorsCount} خطأ × ٥٠ ر.س</p>
                       </div>
                       <div className="rounded-xl p-4 bg-primary/8 border border-primary/20">
                         <div className="flex items-center gap-1.5 mb-2">
@@ -942,7 +957,7 @@ export default function Home() {
                         <p className="text-2xl font-bold text-primary" dir="ltr">
                           {operationalGain.toLocaleString("ar-EG")} ر.س
                         </p>
-                        <p className="text-xs text-muted-foreground mt-1">{Math.max(0, sessionSuccesses)} نجاح × ١٥ ر.س</p>
+                        <p className="text-xs text-muted-foreground mt-1">{totalSuccesses.toLocaleString("ar-EG")} نجاح × ١٥ ر.س</p>
                       </div>
                     </div>
                   );

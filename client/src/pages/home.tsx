@@ -173,7 +173,7 @@ export default function Home() {
       setConfidence(prob);
 
       if (detectedClass === "Low_Volume") {
-        playAlert();
+        playDoublePulse();
         updateStats(true);
         setScanResult("error");
         setScanMessage("خطأ: نقص في كمية الدم (QNS)");
@@ -185,7 +185,7 @@ export default function Home() {
         setScanResult("success");
         setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
       } else {
-        playAlert();
+        playTripleBeep();
         updateStats(true);
         setScanResult("error");
         setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب");
@@ -202,15 +202,31 @@ export default function Home() {
     if (isError) setErrorsCount((e) => e + 1);
   };
 
-  const playAlert = () => {
+  const playTripleBeep = () => {
     try {
       const ctx = new AudioContext();
-      const osc = ctx.createOscillator();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(440, ctx.currentTime);
-      osc.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.25);
+      [0, 0.18, 0.36].forEach((offset) => {
+        const osc = ctx.createOscillator();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(440, ctx.currentTime + offset);
+        osc.connect(ctx.destination);
+        osc.start(ctx.currentTime + offset);
+        osc.stop(ctx.currentTime + offset + 0.12);
+      });
+    } catch (_) {}
+  };
+
+  const playDoublePulse = () => {
+    try {
+      const ctx = new AudioContext();
+      [0, 0.35].forEach((offset) => {
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(200, ctx.currentTime + offset);
+        osc.connect(ctx.destination);
+        osc.start(ctx.currentTime + offset);
+        osc.stop(ctx.currentTime + offset + 0.22);
+      });
     } catch (_) {}
   };
 
@@ -223,20 +239,20 @@ export default function Home() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (!activePatient) return;
-      if (e.key === "1") {
+      if (e.key === "7") {
         updateStats(false);
         setConfidence(97);
         setScanResult("success");
         setScanMessage("العينة مطابقة ومكتملة. جاري الإرسال للمختبر.");
-      } else if (e.key === "2") {
+      } else if (e.key === "8") {
         updateStats(true);
-        playAlert();
+        playTripleBeep();
         setConfidence(18);
         setScanResult("error");
         setScanMessage("خطأ: لون الأنبوب غير مطابق للطلب!");
-      } else if (e.key === "3") {
+      } else if (e.key === "9") {
         updateStats(true);
-        playAlert();
+        playDoublePulse();
         setConfidence(31);
         setScanResult("error");
         setScanMessage("خطأ: نقص في كمية الدم (عينة QNS)");
@@ -390,9 +406,9 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   {[
-                    { key: "1", desc: "محاكاة: العينة مطابقة" },
-                    { key: "2", desc: "محاكاة: لون الأنبوب خاطئ" },
-                    { key: "3", desc: "محاكاة: نقص في الكمية QNS" },
+                    { key: "7", desc: "محاكاة: العينة مطابقة" },
+                    { key: "8", desc: "محاكاة: لون الأنبوب خاطئ" },
+                    { key: "9", desc: "محاكاة: نقص في الكمية QNS" },
                   ].map((s) => (
                     <div key={s.key} className="flex items-center gap-2">
                       <kbd className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-xs font-mono border border-border">{s.key}</kbd>

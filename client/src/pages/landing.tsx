@@ -78,7 +78,7 @@ export default function Landing() {
         </div>
 
         {/* HERO */}
-        <section style={{ minHeight: "calc(100vh - 100px)", display: "flex", alignItems: "center", padding: "30px 0 60px" }}>
+        <section style={{ minHeight: "calc(100vh - 100px)", display: "flex", alignItems: "center", padding: "30px 0 20px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1.08fr 0.92fr", gap: 40, alignItems: "center", width: "100%" }}>
 
             {/* Left */}
@@ -296,7 +296,7 @@ export default function Landing() {
       </div>
 
       {/* HOW IT WORKS */}
-      <section id="how" style={{ padding: "36px 0 90px" }}>
+      <section id="how" style={{ padding: "0px 0 90px" }}>
         <div style={{ maxWidth: 1220, margin: "auto", padding: "0 16px", position: "relative", zIndex: 2 }}>
           <h2 style={{ textAlign: "center", margin: "0 0 12px", fontSize: "clamp(30px,3vw,44px)", fontWeight: 900, letterSpacing: "-0.4px" }}>كيف يعمل</h2>
           <p style={{ maxWidth: 780, margin: "0 auto 34px", textAlign: "center", color: "#b6c7df", fontSize: 18, lineHeight: 1.95 }}>
